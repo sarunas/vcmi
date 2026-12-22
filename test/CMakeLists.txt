@@ -21,6 +21,7 @@ set(test_SRCS
  		battle/CHealthTest.cpp
 		battle/CUnitStateTest.cpp
 		battle/CUnitStateMagicTest.cpp
+		battle/UnitActionOptionsTest.cpp
 		battle/battle_UnitTest.cpp
 
 		bonus/BonusMigrationTest.cpp
