@@ -951,17 +951,24 @@ void AIGateway::performObjectInteraction(const CGObjectInstance * obj, HeroPtr h
 		{
 			makePossibleUpgrades(heroPtr.get());
 
-			std::unique_lock lockGuard(nullkiller->aiStateMutex);
+			// requests are sent once the AI state lock is released: sending one retakes the game state lock,
+			// which tasks answering queries hold while they wait for the AI state lock
+			bool moveCreatures = false;
+			bool buySpellbook = false;
+			{
+				std::unique_lock lockGuard(nullkiller->aiStateMutex);
 
-			if(!heroPtr->getVisitedTown()->getGarrisonHero() || !nullkiller->isHeroLocked(heroPtr->getVisitedTown()->getGarrisonHero()))
+				moveCreatures = !heroPtr->getVisitedTown()->getGarrisonHero() || !nullkiller->isHeroLocked(heroPtr->getVisitedTown()->getGarrisonHero());
+				buySpellbook = nullkiller->heroManager->getHeroRoleOrDefault(heroPtr) == HeroRole::MAIN && !heroPtr->hasSpellbook()
+					&& nullkiller->getFreeGold() >= GameConstants::SPELLBOOK_GOLD_COST
+					&& heroPtr->getVisitedTown()->hasBuilt(BuildingID::MAGES_GUILD_1);
+			}
+
+			if(moveCreatures)
 				moveCreaturesToHero(heroPtr->getVisitedTown());
 
-			if(nullkiller->heroManager->getHeroRoleOrDefault(heroPtr) == HeroRole::MAIN && !heroPtr->hasSpellbook()
-				&& nullkiller->getFreeGold() >= GameConstants::SPELLBOOK_GOLD_COST)
-			{
-				if(heroPtr->getVisitedTown()->hasBuilt(BuildingID::MAGES_GUILD_1))
-					cc->buyArtifact(heroPtr.get(), ArtifactID::SPELLBOOK);
-			}
+			if(buySpellbook)
+				cc->buyArtifact(heroPtr.get(), ArtifactID::SPELLBOOK);
 		}
 		break;
 	case Obj::HILL_FORT:
