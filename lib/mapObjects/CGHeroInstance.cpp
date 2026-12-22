@@ -839,7 +839,8 @@ uint64_t CGHeroInstance::getArmyStrengthPerceivedByOthers() const
 	uint64_t armyStrength = getArmyStrength();
 
 	// artifacts such as Diplomat's Cloak make hero army look stronger or weaker than it is
-	for(const auto & bonus : *getBonusesOfType(BonusType::DIPLOMACY_ARMY_STRENGTH_MULTIPLIER))
+	const auto multipliers = getBonusesOfType(BonusType::DIPLOMACY_ARMY_STRENGTH_MULTIPLIER);
+	for(const auto & bonus : *multipliers)
 		armyStrength = armyStrength * bonus->val / 100;
 
 	return armyStrength;
@@ -1068,7 +1069,8 @@ bool CGHeroInstance::isSpellLevelBlockedOn(const spells::Spell * spell, BattleFi
 {
 	// bonuses of the special terrain the hero stands on now are replaced by the bonuses of the given terrain
 	BonusList levelLimits;
-	for(const auto & bonus : *getBonusesOfType(BonusType::BLOCK_MAGIC_ABOVE))
+	const auto blockers = getBonusesOfType(BonusType::BLOCK_MAGIC_ABOVE);
+	for(const auto & bonus : *blockers)
 		if(bonus->source != BonusSource::TERRAIN_OVERLAY)
 			levelLimits.push_back(bonus);
 
@@ -1422,7 +1424,8 @@ std::vector<BonusSourceID> CGHeroInstance::getSourcesForSpell(const SpellID & sp
 	if(spellbook && spellbookContainsSpell(spellId))
 		sources.emplace_back(getArt(ArtifactPosition::SPELLBOOK)->getId());
 
-	for(const auto & bonus : *getBonusesOfType(BonusType::SPELL, spellId))
+	const auto spellBonuses = getBonusesOfType(BonusType::SPELL, spellId);
+	for(const auto & bonus : *spellBonuses)
 		if(spellbook || castableWithoutSpellbook(*bonus))
 			sources.emplace_back(bonus->sid);
 
@@ -1436,11 +1439,13 @@ std::vector<BonusSourceID> CGHeroInstance::getSourcesForSpell(const SpellID & sp
 		const auto spell = spellId.toSpell();
 		spell->forEachSchool([this, &sources](const SpellSchool & cnf, bool & stop)
 		{
-			for(const auto & bonus : *getBonusesOfType(BonusType::SPELLS_OF_SCHOOL, cnf))
+			const auto schoolBonuses = getBonusesOfType(BonusType::SPELLS_OF_SCHOOL, cnf);
+			for(const auto & bonus : *schoolBonuses)
 				sources.emplace_back(bonus->sid);
 		});
 
-		for(const auto & bonus : *getBonusesOfType(BonusType::SPELLS_OF_LEVEL, BonusCustomSubtype::spellLevel(spell->getLevel())))
+		const auto levelBonuses = getBonusesOfType(BonusType::SPELLS_OF_LEVEL, BonusCustomSubtype::spellLevel(spell->getLevel()));
+		for(const auto & bonus : *levelBonuses)
 			sources.emplace_back(bonus->sid);
 	}
 
