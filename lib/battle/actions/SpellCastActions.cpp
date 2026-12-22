@@ -227,7 +227,8 @@ void UnitSpellAction::collectOptions(const CBattleInfoCallback & battle, const b
 		return;
 
 	// a bonus with parameters is one of the spells that a unit rolls for the turn; the client adds the rolled one
-	for(const auto & bonus : *actor.getBonusesOfType(BonusType::SPELLCASTER))
+	const auto spellcasters = actor.getBonusesOfType(BonusType::SPELLCASTER);
+	for(const auto & bonus : *spellcasters)
 		if(!bonus->parameters && bonus->subtype.as<SpellID>().hasValue())
 			out.push_back(makeOption(bonus->subtype.as<SpellID>()));
 }
@@ -329,7 +330,8 @@ void AdjacentSpellAction::collectOptions(const CBattleInfoCallback & battle, con
 	if(battle.battleTacticDist() || !actor.canCast())
 		return;
 
-	for(const auto & bonus : *actor.getBonusesOfType(BonusType::ADJACENT_SPELLCASTER))
+	const auto spellcasters = actor.getBonusesOfType(BonusType::ADJACENT_SPELLCASTER);
+	for(const auto & bonus : *spellcasters)
 		if(bonus->subtype.as<SpellID>().hasValue())
 			out.push_back({this, UnitActionButton{6, bonus->subtype.as<SpellID>(), {}, {}}, bonus->subtype.as<SpellID>()});
 }

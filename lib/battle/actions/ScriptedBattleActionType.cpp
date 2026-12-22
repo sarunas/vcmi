@@ -34,9 +34,12 @@ TConstBonusListPtr ScriptedBattleActionType::getTriggerBonuses(const battle::Uni
 		return result;
 
 	for(const auto trigger : config.triggers)
-		for(const auto & bonus : *actor.getBonusesOfType(trigger))
+	{
+		const auto triggerBonuses = actor.getBonusesOfType(trigger);
+		for(const auto & bonus : *triggerBonuses)
 			if(!exactSubtype || bonus->subtype == subtype)
 				result->push_back(bonus);
+	}
 
 	if(result->empty())
 		return nullptr;
@@ -76,9 +79,12 @@ void ScriptedBattleActionType::collectOptions(const CBattleInfoCallback & battle
 		subtypes.emplace_back();
 
 	for(const auto trigger : config.triggers)
-		for(const auto & bonus : *actor.getBonusesOfType(trigger))
+	{
+		const auto triggerBonuses = actor.getBonusesOfType(trigger);
+		for(const auto & bonus : *triggerBonuses)
 			if(!vstd::contains(subtypes, bonus->subtype))
 				subtypes.push_back(bonus->subtype);
+	}
 
 	for(const auto & subtype : subtypes)
 	{
